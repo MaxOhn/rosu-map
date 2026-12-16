@@ -58,16 +58,20 @@ impl Encoding {
                     }
                 }
             },
-            Self::Utf16LE => Self::decode_utf16(U16LeIterator::new(src), dst),
-            Self::Utf16BE => Self::decode_utf16(U16BeIterator::new(src), dst),
+            Self::Utf16LE => Self::decode_utf16(U16LeIterator::new(src), dst, src.len() % 2 == 1),
+            Self::Utf16BE => Self::decode_utf16(U16BeIterator::new(src), dst, src.len() % 2 == 1),
         }
     }
 
-    fn decode_utf16<S: Iterator<Item = u16>>(src: S, dst: &mut String) -> &str {
+    fn decode_utf16<S: Iterator<Item = u16>>(src: S, dst: &mut String, has_trailing: bool) -> &str {
         dst.clear();
 
         let chars = char::decode_utf16(src).map(|ch| ch.unwrap_or(char::REPLACEMENT_CHARACTER));
         dst.extend(chars);
+
+        if has_trailing {
+            dst.push(char::REPLACEMENT_CHARACTER);
+        }
 
         dst
     }
