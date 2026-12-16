@@ -60,8 +60,11 @@ impl Iterator for DoubleByteIterator<'_> {
     type Item = [u8; 2];
 
     fn next(&mut self) -> Option<Self::Item> {
-        let [a, b, ..] = self.bytes else { return None };
-        self.bytes = &self.bytes[2..];
+        let [a, b, rest @ ..] = self.bytes else {
+            return None;
+        };
+
+        self.bytes = rest;
 
         Some([*a, *b])
     }
