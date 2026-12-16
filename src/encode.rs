@@ -1,6 +1,6 @@
 use std::{
     fs::File,
-    io::{BufWriter, Error as IoError, ErrorKind, Result as IoResult, Write},
+    io::{BufWriter, Error as IoError, Result as IoResult, Write},
     path::Path,
     slice,
 };
@@ -64,7 +64,7 @@ impl Beatmap {
         let mut writer = Vec::with_capacity(4096);
         self.encode(&mut writer)?;
 
-        String::from_utf8(writer).map_err(|e| IoError::new(ErrorKind::Other, e))
+        String::from_utf8(writer).map_err(IoError::other)
     }
 
     /// Encode a [`Beatmap`] into content of a `.osu` file.
@@ -251,14 +251,14 @@ impl Beatmap {
     fn encode_metadata<W: Write>(&self, writer: &mut W) -> IoResult<()> {
         writer.write_all(b"[Metadata]\n")?;
 
-        writeln!(writer, "{}: {}", MetadataKey::Title, &self.title)?;
+        writeln!(writer, "{}: {}", MetadataKey::Title, self.title)?;
 
         if !self.title_unicode.is_empty() {
             writeln!(
                 writer,
                 "{}: {}",
                 MetadataKey::TitleUnicode,
-                &self.title_unicode
+                self.title_unicode
             )?;
         }
 
@@ -269,19 +269,19 @@ impl Beatmap {
                 writer,
                 "{}: {}",
                 MetadataKey::ArtistUnicode,
-                &self.artist_unicode
+                self.artist_unicode
             )?;
         }
 
-        writeln!(writer, "{}: {}", MetadataKey::Creator, &self.creator)?;
-        writeln!(writer, "{}: {}", MetadataKey::Version, &self.version)?;
+        writeln!(writer, "{}: {}", MetadataKey::Creator, self.creator)?;
+        writeln!(writer, "{}: {}", MetadataKey::Version, self.version)?;
 
         if !self.source.is_empty() {
-            writeln!(writer, "{}: {}", MetadataKey::Source, &self.source)?;
+            writeln!(writer, "{}: {}", MetadataKey::Source, self.source)?;
         }
 
         if !self.tags.is_empty() {
-            writeln!(writer, "{}: {}", MetadataKey::Tags, &self.tags)?;
+            writeln!(writer, "{}: {}", MetadataKey::Tags, self.tags)?;
         }
 
         Ok(())
@@ -563,7 +563,7 @@ struct ControlPointGroup<'a> {
     timing: Option<&'a TimingPoint>,
 }
 
-impl<'a> ControlPointGroup<'a> {
+impl ControlPointGroup<'_> {
     const fn new(time: f64) -> Self {
         Self { time, timing: None }
     }
@@ -710,8 +710,7 @@ fn get_sample_bank<W: Write>(
     let normal_bank = samples
         .iter()
         .find(|sample| sample.name == HitSampleInfo::HIT_NORMAL)
-        .map(|sample| sample.bank)
-        .unwrap_or_default();
+        .map_or_default(|sample| sample.bank);
 
     let add_bank = samples
         .iter()
@@ -721,8 +720,7 @@ fn get_sample_bank<W: Write>(
                 HitSampleInfo::HIT_NORMAL | HitSampleInfoName::File(_)
             )
         })
-        .map(|sample| sample.bank)
-        .unwrap_or_default();
+        .map_or_default(|sample| sample.bank);
 
     write!(writer, "{}:{}", normal_bank as i32, add_bank as i32)?;
 

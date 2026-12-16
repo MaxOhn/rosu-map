@@ -14,7 +14,7 @@ impl TimingPoint {
     pub const DEFAULT_OMIT_FIRST_BAR_LINE: bool = false;
     pub const DEFAULT_TIME_SIGNATURE: TimeSignature = TimeSignature::new_simple_quadruple();
 
-    pub fn new(
+    pub const fn new(
         time: f64,
         beat_len: f64,
         omit_first_bar_line: bool,

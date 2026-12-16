@@ -12,7 +12,7 @@ impl DifficultyPoint {
     pub const DEFAULT_SLIDER_VELOCITY: f64 = 1.0;
     pub const DEFAULT_GENERATE_TICKS: bool = true;
 
-    pub fn new(time: f64, beat_len: f64, speed_multiplier: f64) -> Self {
+    pub const fn new(time: f64, beat_len: f64, speed_multiplier: f64) -> Self {
         Self {
             time,
             slider_velocity: speed_multiplier.clamp(0.1, 10.0),

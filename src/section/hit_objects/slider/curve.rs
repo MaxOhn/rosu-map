@@ -36,14 +36,13 @@ impl BezierBuffers {
 
         let additional = len - self.left.len();
 
-        self.left
-            .extend(iter::repeat(Pos::default()).take(additional));
+        self.left.extend(iter::repeat_n(Pos::default(), additional));
         self.right
-            .extend(iter::repeat(Pos::default()).take(additional));
+            .extend(iter::repeat_n(Pos::default(), additional));
         self.midpoints
-            .extend(iter::repeat(Pos::default()).take(additional));
+            .extend(iter::repeat_n(Pos::default(), additional));
         self.left_child
-            .extend(iter::repeat(Pos::default()).take(additional));
+            .extend(iter::repeat_n(Pos::default(), additional));
     }
 }
 
@@ -215,7 +214,7 @@ fn dist(lengths: &[f64]) -> f64 {
 fn idx_of_dist(lengths: &[f64], d: f64) -> usize {
     lengths
         .binary_search_by(|len| len.partial_cmp(&d).unwrap_or(Ordering::Equal))
-        .map_or_else(identity, identity)
+        .unwrap_or_else(identity)
 }
 
 fn interpolate_vertices(path: &[Pos], lengths: &[f64], i: usize, d: f64) -> Pos {
@@ -310,7 +309,7 @@ fn calculate_path(
                 let skip_first = path_len
                     .checked_sub(1)
                     .zip(path.get(path_len))
-                    .map_or(false, |(idx, first)| &path[idx] == first);
+                    .is_some_and(|(idx, first)| &path[idx] == first);
 
                 if skip_first {
                     path[path_len..].rotate_left(1);

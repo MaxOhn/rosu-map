@@ -209,9 +209,7 @@ impl ControlPoint<ControlPoints> for SamplePoint {
             .sample_points
             .binary_search_by(|probe| probe.time.total_cmp(&self.time))
             .map_or_else(|i| i.checked_sub(1), Some)
-            .map_or(false, |i| {
-                self.is_redundant(&control_points.sample_points[i])
-            })
+            .is_some_and(|i| self.is_redundant(&control_points.sample_points[i]))
     }
 
     fn add(self, control_points: &mut ControlPoints) {
@@ -453,7 +451,7 @@ impl DecodeBeatmap for TimingPoints {
 
         let timing_change = split
             .next()
-            .map_or(true, |next| matches!(next.chars().next(), Some('1')));
+            .is_none_or(|next| matches!(next.chars().next(), Some('1')));
 
         let mut kiai_mode = false;
         let mut omit_first_bar_signature = false;
