@@ -710,7 +710,8 @@ fn get_sample_bank<W: Write>(
     let normal_bank = samples
         .iter()
         .find(|sample| sample.name == HitSampleInfo::HIT_NORMAL)
-        .map_or_default(|sample| sample.bank);
+        .map(|sample| sample.bank)
+        .unwrap_or_default();
 
     let add_bank = samples
         .iter()
@@ -720,7 +721,8 @@ fn get_sample_bank<W: Write>(
                 HitSampleInfo::HIT_NORMAL | HitSampleInfoName::File(_)
             )
         })
-        .map_or_default(|sample| sample.bank);
+        .map(|sample| sample.bank)
+        .unwrap_or_default();
 
     write!(writer, "{}:{}", normal_bank as i32, add_bank as i32)?;
 

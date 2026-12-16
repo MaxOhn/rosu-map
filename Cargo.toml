@@ -10,6 +10,7 @@ documentation = "https://docs.rs/rosu-map/"
 description = "Library to de- and encode .osu files"
 keywords = ["osu", "parse", "beatmap", "decode"]
 categories = ["parser-implementations", "parsing"]
+rust-version = "1.87"
 
 [dependencies]
 tracing = { version = "0.1.40", default-features = false, optional = true }
