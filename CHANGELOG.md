@@ -1,4 +1,8 @@
-# v0.2.1 (2025-04-07)
+# v0.2.2 (2026-12-16)
+
+- Fixed `KeyValue`'s `FromStr` impl for strings with many colons ([#6] by [@kz-lemon4ik])
+
+## v0.2.1 (2025-04-07)
 
 - Fixed clamping for effect point scroll speed
 - Fixed slider events with `0.0` tick distance
@@ -23,3 +27,6 @@ First release
 [#1]: https://github.com/MaxOhn/rosu-map/pull/1
 [#4]: https://github.com/MaxOhn/rosu-map/pull/4
 [#5]: https://github.com/MaxOhn/rosu-map/pull/5
+[#6]: https://github.com/MaxOhn/rosu-map/pull/6
+
+[@kz-lemon4ik]: https://github.com/kz-lemon4ik
